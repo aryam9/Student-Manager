@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Search Student</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav>
+    <a href="index.html">Add Student</a>
+    <a href="list.html">View All</a>
+    <a href="search.html">Search</a>
+  </nav>
+
+  <h1>Search Student</h1>
+
+  <div class="card">
+    <input type="text" id="searchName" placeholder="Enter name">
+    <button onclick="search()">Search</button>
+  </div>
+
+  <br>
+
+  <table id="results" style="display:none;">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Subject</th>
+        <th>Grade</th>
+      </tr>
+    </thead>
+    <tbody id="resultBody"></tbody>
+  </table>
+
+  <p id="noResult" class="empty"></p>
+
+  <script>
+    async function search() {
+      const name = document.getElementById("searchName").value;
+
+      if (!name) return;
+
+      const response = await fetch("http://localhost:8080/api/students/search?name=" + encodeURIComponent(name));
+      const students = await response.json();
+
+      const tbody = document.getElementById("resultBody");
+      const table = document.getElementById("results");
+      const noResult = document.getElementById("noResult");
+
+      tbody.innerHTML = "";
+
+      if (students.length === 0) {
+        table.style.display = "none";
+        noResult.textContent = "No students found";
+      } else {
+        noResult.textContent = "";
+        table.style.display = "table";
+
+        students.forEach(s => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${s.id}</td>
+              <td>${s.name}</td>
+              <td>${s.subject}</td>
+              <td>${s.grade}</td>
+            </tr>
+          `;
+        });
+      }
+    }
+  </script>
+
+</body>
+</html>

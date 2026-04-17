@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>All Students</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav>
+    <a href="index.html">Add Student</a>
+    <a href="list.html">View All</a>
+    <a href="search.html">Search</a>
+  </nav>
+
+  <h1>All Students</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Subject</th>
+        <th>Grade</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+
+  <script>
+    async function loadStudents() {
+      const response = await fetch("http://localhost:8080/api/students");
+      const students = await response.json();
+
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+
+      if (students.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='5' class='empty'>No students found</td></tr>";
+        return;
+      }
+
+      students.forEach(s => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${s.id}</td>
+            <td>${s.name}</td>
+            <td>${s.subject}</td>
+            <td>${s.grade}</td>
+            <td>
+              <button class="btn-delete" onclick="deleteStudent(${s.id})">Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    async function deleteStudent(id) {
+      const response = await fetch("http://localhost:8080/api/students/" + id, {
+        method: "DELETE"
+      });
+
+      if (response.ok) {
+        loadStudents();
+      } else {
+        alert("Error deleting student");
+      }
+    }
+
+    loadStudents();
+  </script>
+
+</body>
+</html>

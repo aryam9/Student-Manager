@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Add Student</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav>
+    <a href="index.html">Add Student</a>
+    <a href="list.html">View All</a>
+    <a href="search.html">Search</a>
+  </nav>
+
+  <h1>Add Student</h1>
+
+  <div class="card">
+    <input type="text" id="name" placeholder="Enter name">
+    <input type="text" id="subject" placeholder="Enter subject">
+    <input type="number" id="grade" placeholder="Enter grade (0–100)">
+    
+    <button onclick="addStudent()">Add</button>
+
+    <p id="message" class="message"></p>
+  </div>
+
+  <script>
+    async function addStudent() {
+      const name = document.getElementById('name').value;
+      const subject = document.getElementById('subject').value;
+      const grade = parseFloat(document.getElementById('grade').value);
+      const msg = document.getElementById('message');
+
+      if (!name || !subject || isNaN(grade)) {
+        msg.className = "message error";
+        msg.textContent = "Please fill all fields.";
+        return;
+      }
+
+      try {
+        const response = await fetch("http://localhost:8080/api/students", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ name, subject, grade })
+        });
+
+        const data = await response.text();
+
+        if (response.ok) {
+          msg.className = "message success";
+          msg.textContent = "Student added successfully!";
+        } else {
+          msg.className = "message error";
+          msg.textContent = data;
+        }
+
+      } catch (error) {
+        msg.className = "message error";
+        msg.textContent = "Server not reachable.";
+      }
+    }
+  </script>
+
+</body>
+</html>
